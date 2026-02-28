@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Random Chat</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+
+<h2>Random Chat</h2>
+
+<button onclick="startChat()">Start</button>
+<button onclick="nextChat()">Next</button>
+
+<br><br>
+
+<div id="status">Status: Idle</div>
+
+<br>
+
+<div id="chat" style="height:300px;border:1px solid black;overflow:auto;"></div>
+
+<br>
+
+<input id="message" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+
+const socket = io("https://random-chat-backend-1.onrender.com");
+
+socket.on("waiting", () => {
+  document.getElementById("status").innerText = "Waiting for partner...";
+});
+
+socket.on("matched", () => {
+  document.getElementById("status").innerText = "Connected!";
+});
+
+socket.on("message", (msg) => {
+  addMessage("Stranger: " + msg);
+});
+
+socket.on("partner-disconnected", () => {
+  document.getElementById("status").innerText = "Partner disconnected";
+});
+
+function startChat() {
+  socket.emit("find");
+}
+
+function nextChat() {
+  location.reload();
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const msg = input.value;
+
+  socket.emit("message", msg);
+
+  addMessage("You: " + msg);
+
+  input.value = "";
+}
+
+function addMessage(msg) {
+  const chat = document.getElementById("chat");
+  chat.innerHTML += "<div>" + msg + "</div>";
+}
+
+</script>
+
+</body>
+</html>
